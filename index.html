@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Klik Bazar" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Klik Bazar</title>
+  <style>
+    :root {
+      --primary: #1e40af; --primary-dark: #1e3a8a; --primary-light: #3b82f6;
+      --success: #16a34a; --warning: #ea580c; --danger: #dc2626;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
+      --border: #e2e8f0; --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      padding-bottom: calc(70px + var(--safe-bottom)); min-height: 100vh; overflow-x: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; padding: 16px 16px 20px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header h1 { font-size: 1.25rem; font-weight: 700; }
+    .header .subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+    .page { display: none; padding: 16px; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .stat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      flex: 1; background: var(--card); border-radius: var(--radius); padding: 14px;
+      box-shadow: var(--shadow); text-align: center; border: 1px solid var(--border);
+    }
+    .stat-box .label { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+    .stat-box .value { font-size: 1.3rem; font-weight: 700; }
+    .stat-box.green .value { color: var(--success); }
+    .stat-box.orange .value { color: var(--warning); }
+    .stat-box.red .value { color: var(--danger); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 18px; border: none; border-radius: 10px; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; transition: all 0.15s; width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-outline { background: white; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; width: auto; }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-row .btn { flex: 1; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 1rem; background: white; color: var(--text); appearance: none;
+    }
+    .form-control:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.15);
+    }
+    select.form-control {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+    }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item .info { flex: 1; min-width: 0; }
+    .list-item .name { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-item .meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 20px;
+      font-size: 0.7rem; font-weight: 600;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-orange { background: #ffedd5; color: #9a3412; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: white;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 0 calc(8px + var(--safe-bottom)); z-index: 200;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 10px; color: var(--text-muted); font-size: 0.62rem;
+      font-weight: 500; cursor: pointer; border: none; background: none; min-width: 56px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item svg { width: 22px; height: 22px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 300; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: white; width: 100%; max-width: 500px;
+      border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + var(--safe-bottom));
+      max-height: 90vh; overflow-y: auto; animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
+    .modal-close {
+      background: var(--bg); border: none; width: 32px; height: 32px;
+      border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .empty { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .section-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box input {
+      width: 100%; padding: 11px 14px 11px 40px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: white;
+    }
+    .search-box svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; color: var(--text-muted);
+    }
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: #0f172a; color: white; padding: 12px 20px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 500; z-index: 500; transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .low-stock { color: var(--danger); font-weight: 700; }
+    .text-muted { color: var(--text-muted); }
+    .mt-2 { margin-top: 8px; }
+    .report-result { margin-top: 16px; }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .report-table th, .report-table td {
+      padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border);
+    }
+    .report-table th { font-weight: 600; color: var(--text-muted); font-size: 0.75rem; }
+    .report-summary {
+      background: #eff6ff; border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    }
+    .report-summary div { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .report-summary div:last-child { margin-bottom: 0; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Klik Bazar</h1>
+    <div class="subtitle">Inventory & Sales Manager</div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="stat-row">
+      <div class="stat-box green">
+        <div class="value" id="statTodaySales">RM 0</div>
+        <div class="label">Today's Sales</div>
+      </div>
+      <div class="stat-box">
+        <div class="value" id="statTodayOrders">0</div>
+        <div class="label">Orders Today</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box orange">
+        <div class="value" id="statPendingDelivery">0</div>
+        <div class="label">Pending Delivery</div>
+      </div>
+      <div class="stat-box red">
+        <div class="value" id="statPendingPayment">0</div>
+        <div class="label">Pending Payment</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Overall</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted">Total Sales</span>
+        <strong id="statTotalSales">RM 0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted">Stock Value</span>
+        <strong id="statStockValue">RM 0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span class="text-muted">Products</span>
+        <strong id="statProducts">0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span class="text-muted">Customers</span>
+        <strong id="statCustomers">0</strong>
+      </div>
+    </div>
+    <div class="card" id="lowStockCard" style="display:none;">
+      <div class="card-title" style="color:var(--danger);">⚠️ Low Stock Alert</div>
+      <div id="lowStockList"></div>
+    </div>
+    <div class="section-header"><h2>Recent Sales</h2></div>
+    <div class="card" id="recentSalesList"><div class="empty">No sales yet</div></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="page-products" class="page">
+    <div class="section-header">
+      <h2>Products</h2>
+      <button class="btn btn-primary btn-sm" onclick="openModal('product')">+ Add</button>
+    </div>
+    <div class="search-box">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" id="productSearch" placeholder="Search products..." oninput="renderProducts()" />
+    </div>
+    <div class="card" id="productsList"></div>
+  </div>
+
+  <!-- SALES -->
+  <div id="page-sales" class="page">
+    <div class="section-header">
+      <h2>Sales</h2>
+      <button class="btn btn-primary btn-sm" onclick="openModal('sale')">+ New Sale</button>
+    </div>
+    <div class="search-box">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" id="saleSearch" placeholder="Search sales..." oninput="renderSales()" />
+    </div>
+    <div class="card" id="salesList"></div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div id="page-customers" class="page">
+    <div class="section-header">
+      <h2>Customers</h2>
+      <button class="btn btn-primary btn-sm" onclick="openModal('customer')">+ Add</button>
+    </div>
+    <div class="search-box">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()" />
+    </div>
+    <div class="card" id="customersList"></div>
+  </div>
+
+  <!-- MORE -->
+  <div id="page-more" class="page">
+    <div class="section-header"><h2>More</h2></div>
+
+    <!-- Report Card -->
+    <div class="card">
+      <div class="card-title">📊 Report</div>
+      <p class="text-muted" style="font-size:0.85rem;margin-bottom:12px;">Sales list, Profit, or Stocks report with date range and Excel export.</p>
+      <button class="btn btn-primary" onclick="showPage('report')">Open Report</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Stock In (Purchases)</div>
+      <p class="text-muted" style="font-size:0.85rem;margin-bottom:12px;">Record when you buy new stock from suppliers.</p>
+      <button class="btn btn-outline" onclick="openModal('purchase')">+ Record Purchase</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Management</div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="exportData()">Export Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Import</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      <p class="text-muted mt-2" style="font-size:0.75rem;">Export regularly so you don’t lose data.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">About</div>
+      <p style="font-size:0.9rem;">Klik Bazar Manager v1.2</p>
+      <p class="text-muted" style="font-size:0.8rem;margin-top:4px;">Free PWA for small local businesses</p>
+    </div>
+
+    <div class="card" style="border-color:#fecaca;">
+      <div class="card-title" style="color:var(--danger);">Danger Zone</div>
+      <button class="btn btn-danger" onclick="if(confirm('Delete ALL data? This cannot be undone!')) clearAllData()">Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- REPORT (hidden page, opened from More) -->
+  <div id="page-report" class="page">
+    <div class="section-header">
+      <h2>Report</h2>
+      <button class="btn btn-outline btn-sm" onclick="showPage('more')">← Back</button>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label>Report Type</label>
+        <select class="form-control" id="reportType">
+          <option value="sales">List of Sales</option>
+          <option value="profit">Profit Report</option>
+          <option value="stocks">Stocks Report</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>From Date</label>
+        <input class="form-control" type="date" id="reportFrom" />
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input class="form-control" type="date" id="reportTo" />
+      </div>
+      <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+    </div>
+    <div id="reportResult" class="report-result" style="display:none;"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+      Home
+    </button>
+    <button class="nav-item" data-page="products" onclick="showPage('products')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      Products
+    </button>
+    <button class="nav-item" data-page="sales" onclick="showPage('sales')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Sales
+    </button>
+    <button class="nav-item" data-page="customers" onclick="showPage('customers')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Customers
+    </button>
+    <button class="nav-item" data-page="more" onclick="showPage('more')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+      More
+    </button>
+  </nav>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'klikbazar_data';
+    let data = { products: [], customers: [], sales: [], purchases: [] };
+    let lastReport = null;
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        data = JSON.parse(saved);
+      } else {
+        data = {
+          products: [
+            { id: 'P001', name: 'Cooking Oil 1kg', category: 'Oil', unit: 'Bottle', cost: 8.50, price: 10.00, reorder: 5 },
+            { id: 'P002', name: 'Cooking Oil 2kg', category: 'Oil', unit: 'Bottle', cost: 15.00, price: 18.00, reorder: 3 },
+            { id: 'P003', name: 'Eggs Grade A (30pcs)', category: 'Eggs', unit: 'Tray', cost: 12.00, price: 14.50, reorder: 4 },
+            { id: 'P004', name: 'Eggs Grade B (30pcs)', category: 'Eggs', unit: 'Tray', cost: 10.00, price: 12.00, reorder: 4 },
+            { id: 'P005', name: 'Rice 5kg', category: 'Rice', unit: 'Pack', cost: 18.00, price: 22.00, reorder: 5 },
+            { id: 'P006', name: 'Rice 10kg', category: 'Rice', unit: 'Pack', cost: 32.00, price: 38.00, reorder: 3 },
+            { id: 'P007', name: 'Sugar 1kg', category: 'Sugar', unit: 'Pack', cost: 3.20, price: 4.00, reorder: 8 },
+            { id: 'P008', name: 'Flour 1kg', category: 'Flour', unit: 'Pack', cost: 2.80, price: 3.50, reorder: 6 },
+            { id: 'P009', name: 'Milo 1kg', category: 'Drinks', unit: 'Tin', cost: 22.00, price: 26.00, reorder: 3 },
+            { id: 'P010', name: 'Nestum 500g', category: 'Drinks', unit: 'Box', cost: 9.50, price: 12.00, reorder: 4 }
+          ],
+          customers: [
+            { id: 'C001', name: 'Siti Aminah', phone: '012-3456789', area: 'Taman Melati Blok 3', notes: 'Prefers evening delivery' },
+            { id: 'C002', name: 'Ahmad Faizal', phone: '013-9876543', area: 'Kampung Baru', notes: '' },
+            { id: 'C003', name: 'Lim Mei Ling', phone: '016-1122334', area: 'Apartment Harmoni A-12', notes: 'Always pays cash' },
+            { id: 'C004', name: 'Rajesh Kumar', phone: '019-5566778', area: 'Taman Indah Jalan 5', notes: '' },
+            { id: 'C005', name: 'Nurul Huda', phone: '011-2233445', area: 'Flat Seri Murni', notes: 'WhatsApp only' }
+          ],
+          sales: [
+            { id: 'S001', date: '2026-10-25', customer: 'Siti Aminah', product: 'Cooking Oil 1kg', qty: 2, price: 10.00, total: 20.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S002', date: '2026-10-25', customer: 'Ahmad Faizal', product: 'Eggs Grade A (30pcs)', qty: 1, price: 14.50, total: 14.50, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S003', date: '2026-10-26', customer: 'Lim Mei Ling', product: 'Rice 5kg', qty: 1, price: 22.00, total: 22.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S004', date: '2026-10-26', customer: 'Siti Aminah', product: 'Sugar 1kg', qty: 3, price: 4.00, total: 12.00, payment: 'Pending', delivery: 'Pending', notes: 'Will pay later' },
+            { id: 'S005', date: '2026-10-27', customer: 'Rajesh Kumar', product: 'Cooking Oil 2kg', qty: 1, price: 18.00, total: 18.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S006', date: '2026-10-27', customer: 'Nurul Huda', product: 'Milo 1kg', qty: 1, price: 26.00, total: 26.00, payment: 'Paid', delivery: 'Pending', notes: 'Deliver tomorrow' },
+            { id: 'S007', date: '2026-10-28', customer: 'Ahmad Faizal', product: 'Eggs Grade B (30pcs)', qty: 2, price: 12.00, total: 24.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S008', date: '2026-10-28', customer: 'Lim Mei Ling', product: 'Nestum 500g', qty: 2, price: 12.00, total: 24.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S009', date: '2026-10-29', customer: 'Siti Aminah', product: 'Flour 1kg', qty: 2, price: 3.50, total: 7.00, payment: 'Paid', delivery: 'Delivered', notes: '' },
+            { id: 'S010', date: '2026-10-30', customer: 'Rajesh Kumar', product: 'Rice 10kg', qty: 1, price: 38.00, total: 38.00, payment: 'Pending', delivery: 'Pending', notes: '' }
+          ],
+          purchases: [
+            { id: 'PU001', date: '2026-10-20', product: 'Cooking Oil 1kg', cost: 8.50, qty: 20, total: 170, supplier: 'Wholesale Mart', notes: 'Monthly stock' },
+            { id: 'PU002', date: '2026-10-20', product: 'Cooking Oil 2kg', cost: 15.00, qty: 10, total: 150, supplier: 'Wholesale Mart', notes: '' },
+            { id: 'PU003', date: '2026-10-20', product: 'Eggs Grade A (30pcs)', cost: 12.00, qty: 15, total: 180, supplier: 'Farm Fresh', notes: '' },
+            { id: 'PU004', date: '2026-10-20', product: 'Eggs Grade B (30pcs)', cost: 10.00, qty: 10, total: 100, supplier: 'Farm Fresh', notes: '' },
+            { id: 'PU005', date: '2026-10-21', product: 'Rice 5kg', cost: 18.00, qty: 12, total: 216, supplier: 'Rice Supplier', notes: '' },
+            { id: 'PU006', date: '2026-10-21', product: 'Rice 10kg', cost: 32.00, qty: 8, total: 256, supplier: 'Rice Supplier', notes: '' },
+            { id: 'PU007', date: '2026-10-22', product: 'Sugar 1kg', cost: 3.20, qty: 25, total: 80, supplier: 'Wholesale Mart', notes: '' },
+            { id: 'PU008', date: '2026-10-22', product: 'Flour 1kg', cost: 2.80, qty: 20, total: 56, supplier: 'Wholesale Mart', notes: '' },
+            { id: 'PU009', date: '2026-10-23', product: 'Milo 1kg', cost: 22.00, qty: 8, total: 176, supplier: 'Cash & Carry', notes: '' },
+            { id: 'PU010', date: '2026-10-23', product: 'Nestum 500g', cost: 9.50, qty: 10, total: 95, supplier: 'Cash & Carry', notes: '' }
+          ]
+        };
+        saveData();
+      }
+    }
+
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function generateId(prefix) {
+      return prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2, 4).toUpperCase();
+    }
+    function getStock(productName) {
+      const purchased = data.purchases.filter(p => p.product === productName).reduce((s, p) => s + p.qty, 0);
+      const sold = data.sales.filter(s => s.product === productName).reduce((s, s2) => s + s2.qty, 0);
+      const product = data.products.find(x => x.name === productName);
+      const adjustment = product ? (Number(product.stockAdjustment) || 0) : 0;
+      return purchased + adjustment - sold;
+    }
+    function getCost(productName) {
+      const p = data.products.find(x => x.name === productName);
+      return p ? p.cost : 0;
+    }
+    function todayStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+    function formatMoney(n) { return 'RM ' + (Number(n) || 0).toFixed(2); }
+    function formatDate(d) {
+      if (!d) return '';
+      const [y, m, day] = d.split('-');
+      return day + '/' + m + '/' + y;
+    }
+
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const navBtn = document.querySelector('.nav-item[data-page="' + page + '"]');
+      if (navBtn) navBtn.classList.add('active');
+      // highlight More when on report
+      if (page === 'report') {
+        document.querySelector('.nav-item[data-page="more"]').classList.add('active');
+      }
+      if (page === 'dashboard') renderDashboard();
+      if (page === 'products') renderProducts();
+      if (page === 'sales') renderSales();
+      if (page === 'customers') renderCustomers();
+      if (page === 'report') {
+        const now = new Date();
+        const first = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-01';
+        document.getElementById('reportFrom').value = first;
+        document.getElementById('reportTo').value = todayStr();
+      }
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function openModal(type, editId = null) {
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      let html = '';
+
+      if (type === 'product') {
+        const p = editId ? data.products.find(x => x.id === editId) : null;
+        const currentStock = p ? getStock(p.name) : 0;
+        html = `
+          <div class="modal-header">
+            <h2>${p ? 'Edit Product' : 'Add Product'}</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group"><label>Product Name *</label><input class="form-control" id="f-name" value="${p ? p.name : ''}" placeholder="e.g. Cooking Oil 1kg" /></div>
+          <div class="form-group"><label>Category</label><input class="form-control" id="f-category" value="${p ? p.category : ''}" placeholder="Oil, Eggs, Rice..." /></div>
+          <div class="form-group"><label>Unit</label><input class="form-control" id="f-unit" value="${p ? p.unit : ''}" placeholder="Bottle, Pack, Tray, kg" /></div>
+          <div class="form-group"><label>Cost Price (RM) *</label><input class="form-control" type="number" step="0.01" id="f-cost" value="${p ? p.cost : ''}" /></div>
+          <div class="form-group"><label>Selling Price (RM) *</label><input class="form-control" type="number" step="0.01" id="f-price" value="${p ? p.price : ''}" /></div>
+          <div class="form-group"><label>Reorder Level</label><input class="form-control" type="number" id="f-reorder" value="${p ? p.reorder : 5}" /></div>
+          <div class="form-group">
+            <label>Current Stock (in stock)</label>
+            <input class="form-control" type="number" id="f-stock" value="${currentStock}" />
+            <p class="text-muted" style="font-size:0.75rem;margin-top:4px;">You can change this number to correct stock mistakes.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveProduct('${editId || ''}')">${p ? 'Update' : 'Save'} Product</button>
+          ${p ? `<button class="btn btn-danger mt-2" onclick="deleteProduct('${editId}')">Delete Product</button>` : ''}
+        `;
+      }
+
+      if (type === 'customer') {
+        const c = editId ? data.customers.find(x => x.id === editId) : null;
+        html = `
+          <div class="modal-header">
+            <h2>${c ? 'Edit Customer' : 'Add Customer'}</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group"><label>Name *</label><input class="form-control" id="f-name" value="${c ? c.name : ''}" /></div>
+          <div class="form-group"><label>Phone</label><input class="form-control" id="f-phone" value="${c ? c.phone : ''}" placeholder="012-xxxxxxx" /></div>
+          <div class="form-group"><label>Area / Address</label><input class="form-control" id="f-area" value="${c ? c.area : ''}" /></div>
+          <div class="form-group"><label>Notes</label><input class="form-control" id="f-notes" value="${c ? c.notes : ''}" /></div>
+          <button class="btn btn-primary" onclick="saveCustomer('${editId || ''}')">${c ? 'Update' : 'Save'} Customer</button>
+          ${c ? `<button class="btn btn-danger mt-2" onclick="deleteCustomer('${editId}')">Delete Customer</button>` : ''}
+        `;
+      }
+
+      if (type === 'sale') {
+        const s = editId ? data.sales.find(x => x.id === editId) : null;
+        const productOptions = data.products.map(p => `<option value="${p.name}" ${s && s.product === p.name ? 'selected' : ''}>${p.name} (RM ${p.price.toFixed(2)})</option>`).join('');
+        const customerOptions = data.customers.map(c => `<option value="${c.name}" ${s && s.customer === c.name ? 'selected' : ''}>${c.name}</option>`).join('');
+        html = `
+          <div class="modal-header">
+            <h2>${s ? 'Edit Sale' : 'New Sale'}</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group"><label>Date *</label><input class="form-control" type="date" id="f-date" value="${s ? s.date : todayStr()}" /></div>
+          <div class="form-group"><label>Customer *</label><select class="form-control" id="f-customer"><option value="">Select customer</option>${customerOptions}</select></div>
+          <div class="form-group"><label>Product *</label><select class="form-control" id="f-product" onchange="updateSalePrice()"><option value="">Select product</option>${productOptions}</select></div>
+          <div class="form-group"><label>Unit Price (RM)</label><input class="form-control" type="number" step="0.01" id="f-price" value="${s ? s.price : ''}" ${s ? '' : 'readonly'} /></div>
+          <div class="form-group"><label>Quantity *</label><input class="form-control" type="number" id="f-qty" value="${s ? s.qty : 1}" min="1" oninput="updateSaleTotal()" /></div>
+          <div class="form-group"><label>Total (RM)</label><input class="form-control" type="number" step="0.01" id="f-total" value="${s ? s.total : ''}" readonly /></div>
+          <div class="form-group"><label>Payment Status</label><select class="form-control" id="f-payment">
+            <option ${!s || s.payment === 'Paid' ? 'selected' : ''}>Paid</option>
+            <option ${s && s.payment === 'Pending' ? 'selected' : ''}>Pending</option>
+          </select></div>
+          <div class="form-group"><label>Delivery Status</label><select class="form-control" id="f-delivery">
+            <option ${!s || s.delivery === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            <option ${s && s.delivery === 'Pending' ? 'selected' : ''}>Pending</option>
+          </select></div>
+          <div class="form-group"><label>Notes</label><input class="form-control" id="f-notes" value="${s ? (s.notes || '') : ''}" /></div>
+          <button class="btn btn-primary" onclick="saveSale('${editId || ''}')">${s ? 'Update' : 'Save'} Sale</button>
+          ${s ? `<button class="btn btn-danger mt-2" onclick="deleteSale('${editId}')">Delete Sale</button>` : ''}
+        `;
+      }
+
+      if (type === 'purchase') {
+        const productOptions = data.products.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        html = `
+          <div class="modal-header">
+            <h2>Record Purchase (Stock In)</h2>
+            <button class="modal-close" onclick="closeModal()">×</button>
+          </div>
+          <div class="form-group"><label>Date *</label><input class="form-control" type="date" id="f-date" value="${todayStr()}" /></div>
+          <div class="form-group"><label>Product *</label><select class="form-control" id="f-product"><option value="">Select product</option>${productOptions}</select></div>
+          <div class="form-group"><label>Cost Price (RM) *</label><input class="form-control" type="number" step="0.01" id="f-cost" /></div>
+          <div class="form-group"><label>Quantity *</label><input class="form-control" type="number" id="f-qty" value="1" min="1" /></div>
+          <div class="form-group"><label>Supplier</label><input class="form-control" id="f-supplier" placeholder="Wholesale / Farm..." /></div>
+          <div class="form-group"><label>Notes</label><input class="form-control" id="f-notes" /></div>
+          <button class="btn btn-primary" onclick="savePurchase()">Save Purchase</button>
+        `;
+      }
+
+      content.innerHTML = html;
+      overlay.classList.add('show');
+      if (type === 'sale' && editId) setTimeout(updateSaleTotal, 50);
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    function updateSalePrice() {
+      const name = document.getElementById('f-product').value;
+      const p = data.products.find(x => x.name === name);
+      if (p) {
+        document.getElementById('f-price').value = p.price.toFixed(2);
+        updateSaleTotal();
+      }
+    }
+
+    function updateSaleTotal() {
+      const price = parseFloat(document.getElementById('f-price').value) || 0;
+      const qty = parseInt(document.getElementById('f-qty').value) || 0;
+      document.getElementById('f-total').value = (price * qty).toFixed(2);
+    }
+
+    function saveProduct(editId) {
+      const name = document.getElementById('f-name').value.trim();
+      const cost = parseFloat(document.getElementById('f-cost').value);
+      const price = parseFloat(document.getElementById('f-price').value);
+      const desiredStock = parseInt(document.getElementById('f-stock').value);
+      if (!name || isNaN(cost) || isNaN(price)) return toast('Please fill required fields');
+      if (isNaN(desiredStock) || desiredStock < 0) return toast('Stock must be 0 or more');
+
+      if (editId) {
+        const p = data.products.find(x => x.id === editId);
+        const oldName = p.name;
+        p.name = name;
+        p.category = document.getElementById('f-category').value.trim();
+        p.unit = document.getElementById('f-unit').value.trim();
+        p.cost = cost; p.price = price;
+        p.reorder = parseInt(document.getElementById('f-reorder').value) || 5;
+
+        // Calculate adjustment so that final stock = desiredStock
+        // stock = purchases + adjustment - sales  =>  adjustment = desired - (purchases - sales)
+        const purchased = data.purchases.filter(x => x.product === oldName || x.product === name).reduce((s, x) => s + x.qty, 0);
+        const sold = data.sales.filter(x => x.product === oldName || x.product === name).reduce((s, x) => s + x.qty, 0);
+        p.stockAdjustment = desiredStock - (purchased - sold);
+
+        // If product name changed, update related sales/purchases
+        if (oldName !== name) {
+          data.sales.forEach(s => { if (s.product === oldName) s.product = name; });
+          data.purchases.forEach(pu => { if (pu.product === oldName) pu.product = name; });
+        }
+        toast('Product updated');
+      } else {
+        data.products.push({
+          id: generateId('P'), name,
+          category: document.getElementById('f-category').value.trim(),
+          unit: document.getElementById('f-unit').value.trim(),
+          cost, price,
+          reorder: parseInt(document.getElementById('f-reorder').value) || 5,
+          stockAdjustment: desiredStock   // for new product, no purchases/sales yet
+        });
+        toast('Product added');
+      }
+      saveData(); closeModal(); renderProducts(); renderDashboard();
+    }
+    function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      data.products = data.products.filter(p => p.id !== id);
+      saveData(); closeModal(); renderProducts(); toast('Product deleted');
+    }
+
+    function saveCustomer(editId) {
+      const name = document.getElementById('f-name').value.trim();
+      if (!name) return toast('Name is required');
+      if (editId) {
+        const c = data.customers.find(x => x.id === editId);
+        c.name = name;
+        c.phone = document.getElementById('f-phone').value.trim();
+        c.area = document.getElementById('f-area').value.trim();
+        c.notes = document.getElementById('f-notes').value.trim();
+        toast('Customer updated');
+      } else {
+        data.customers.push({
+          id: generateId('C'), name,
+          phone: document.getElementById('f-phone').value.trim(),
+          area: document.getElementById('f-area').value.trim(),
+          notes: document.getElementById('f-notes').value.trim()
+        });
+        toast('Customer added');
+      }
+      saveData(); closeModal(); renderCustomers(); renderDashboard();
+    }
+    function deleteCustomer(id) {
+      if (!confirm('Delete this customer?')) return;
+      data.customers = data.customers.filter(c => c.id !== id);
+      saveData(); closeModal(); renderCustomers(); toast('Customer deleted');
+    }
+
+    function saveSale(editId) {
+      const customer = document.getElementById('f-customer').value;
+      const product = document.getElementById('f-product').value;
+      const qty = parseInt(document.getElementById('f-qty').value);
+      const price = parseFloat(document.getElementById('f-price').value);
+      if (!customer || !product || !qty || isNaN(price)) return toast('Please fill required fields');
+
+      if (!editId) {
+        const stock = getStock(product);
+        if (qty > stock) {
+          if (!confirm('Only ' + stock + ' left in stock. Still record this sale?')) return;
+        }
+      }
+
+      const saleObj = {
+        date: document.getElementById('f-date').value,
+        customer, product, qty, price,
+        total: price * qty,
+        payment: document.getElementById('f-payment').value,
+        delivery: document.getElementById('f-delivery').value,
+        notes: document.getElementById('f-notes').value.trim()
+      };
+
+      if (editId) {
+        const s = data.sales.find(x => x.id === editId);
+        Object.assign(s, saleObj);
+        toast('Sale updated');
+      } else {
+        data.sales.unshift(Object.assign({ id: generateId('S') }, saleObj));
+        toast('Sale recorded');
+      }
+      saveData(); closeModal(); renderSales(); renderDashboard();
+    }
+
+    function deleteSale(id) {
+      if (!confirm('Delete this sale?')) return;
+      data.sales = data.sales.filter(s => s.id !== id);
+      saveData(); closeModal(); renderSales(); renderDashboard();
+      toast('Sale deleted');
+    }
+
+    function savePurchase() {
+      const product = document.getElementById('f-product').value;
+      const cost = parseFloat(document.getElementById('f-cost').value);
+      const qty = parseInt(document.getElementById('f-qty').value);
+      if (!product || isNaN(cost) || !qty) return toast('Please fill required fields');
+      data.purchases.unshift({
+        id: generateId('PU'),
+        date: document.getElementById('f-date').value,
+        product, cost, qty, total: cost * qty,
+        supplier: document.getElementById('f-supplier').value.trim(),
+        notes: document.getElementById('f-notes').value.trim()
+      });
+      saveData(); closeModal(); renderDashboard();
+      toast('Purchase recorded — stock updated');
+    }
+
+    function renderDashboard() {
+      const today = todayStr();
+      const todaySales = data.sales.filter(s => s.date === today);
+      const todayTotal = todaySales.reduce((s, x) => s + x.total, 0);
+      const pendingDel = data.sales.filter(s => s.delivery === 'Pending').length;
+      const pendingPay = data.sales.filter(s => s.payment === 'Pending').length;
+      const totalSales = data.sales.reduce((s, x) => s + x.total, 0);
+      let stockValue = 0;
+      data.products.forEach(p => { stockValue += getStock(p.name) * p.cost; });
+
+      document.getElementById('statTodaySales').textContent = formatMoney(todayTotal);
+      document.getElementById('statTodayOrders').textContent = todaySales.length;
+      document.getElementById('statPendingDelivery').textContent = pendingDel;
+      document.getElementById('statPendingPayment').textContent = pendingPay;
+      document.getElementById('statTotalSales').textContent = formatMoney(totalSales);
+      document.getElementById('statStockValue').textContent = formatMoney(stockValue);
+      document.getElementById('statProducts').textContent = data.products.length;
+      document.getElementById('statCustomers').textContent = data.customers.length;
+
+      const low = data.products.filter(p => getStock(p.name) <= p.reorder);
+      const lowCard = document.getElementById('lowStockCard');
+      if (low.length) {
+        lowCard.style.display = 'block';
+        document.getElementById('lowStockList').innerHTML = low.map(p =>
+          '<div class="list-item"><div class="info"><div class="name">' + p.name + '</div></div><span class="low-stock">' + getStock(p.name) + ' left</span></div>'
+        ).join('');
+      } else lowCard.style.display = 'none';
+
+      const recent = data.sales.slice(0, 8);
+      const el = document.getElementById('recentSalesList');
+      if (!recent.length) el.innerHTML = '<div class="empty">No sales yet</div>';
+      else {
+        el.innerHTML = recent.map(s => `
+          <div class="list-item" onclick="openModal('sale','${s.id}')">
+            <div class="info">
+              <div class="name">${s.customer}</div>
+              <div class="meta">${formatDate(s.date)} · ${s.product} × ${s.qty}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:600;">${formatMoney(s.total)}</div>
+              <span class="badge ${s.delivery === 'Delivered' ? 'badge-green' : 'badge-orange'}">${s.delivery}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById('productSearch')?.value || '').toLowerCase();
+      let list = data.products;
+      if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
+      const el = document.getElementById('productsList');
+      if (!list.length) { el.innerHTML = '<div class="empty">No products found</div>'; return; }
+      el.innerHTML = list.map(p => {
+        const stock = getStock(p.name);
+        const isLow = stock <= p.reorder;
+        return `
+          <div class="list-item" onclick="openModal('product','${p.id}')">
+            <div class="info">
+              <div class="name">${p.name}</div>
+              <div class="meta">${p.category || ''} · ${p.unit || ''} · Sell ${formatMoney(p.price)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="${isLow ? 'low-stock' : ''}" style="font-weight:700;">${stock}</div>
+              <div class="meta">in stock</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSales() {
+      const q = (document.getElementById('saleSearch')?.value || '').toLowerCase();
+      let list = data.sales;
+      if (q) list = list.filter(s => s.customer.toLowerCase().includes(q) || s.product.toLowerCase().includes(q));
+      const el = document.getElementById('salesList');
+      if (!list.length) { el.innerHTML = '<div class="empty">No sales found</div>'; return; }
+      el.innerHTML = list.map(s => `
+        <div class="list-item" onclick="openModal('sale','${s.id}')">
+          <div class="info">
+            <div class="name">${s.customer}</div>
+            <div class="meta">${formatDate(s.date)} · ${s.product} × ${s.qty}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:600;">${formatMoney(s.total)}</div>
+            <div style="margin-top:3px;">
+              <span class="badge ${s.payment === 'Paid' ? 'badge-green' : 'badge-orange'}">${s.payment}</span>
+              <span class="badge ${s.delivery === 'Delivered' ? 'badge-green' : 'badge-orange'}">${s.delivery}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('customerSearch')?.value || '').toLowerCase();
+      let list = data.customers;
+      if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || (c.area || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+      const el = document.getElementById('customersList');
+      if (!list.length) { el.innerHTML = '<div class="empty">No customers found</div>'; return; }
+      el.innerHTML = list.map(c => {
+        const orders = data.sales.filter(s => s.customer === c.name).length;
+        const spent = data.sales.filter(s => s.customer === c.name).reduce((s, x) => s + x.total, 0);
+        return `
+          <div class="list-item" onclick="openModal('customer','${c.id}')">
+            <div class="info">
+              <div class="name">${c.name}</div>
+              <div class="meta">${c.phone || ''} · ${c.area || ''}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:600;">${orders} orders</div>
+              <div class="meta">${formatMoney(spent)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // REPORT
+    function generateReport() {
+      const type = document.getElementById('reportType').value;
+      const from = document.getElementById('reportFrom').value;
+      const to = document.getElementById('reportTo').value;
+      if (!from || !to) return toast('Please select date range');
+      if (from > to) return toast('From date cannot be after To date');
+
+      const resultEl = document.getElementById('reportResult');
+      resultEl.style.display = 'block';
+
+      if (type === 'sales') {
+        const list = data.sales.filter(s => s.date >= from && s.date <= to)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        lastReport = { type: 'sales', from, to, list };
+        const total = list.reduce((s, x) => s + x.total, 0);
+        let html = '<div class="card"><div class="report-summary">';
+        html += '<div><span>Period</span><span>' + formatDate(from) + ' – ' + formatDate(to) + '</span></div>';
+        html += '<div><span>Total Sales</span><span>' + list.length + '</span></div>';
+        html += '<div><span>Total Amount</span><span>' + formatMoney(total) + '</span></div></div>';
+        if (!list.length) html += '<div class="empty">No sales in this period</div>';
+        else {
+          html += '<div style="overflow-x:auto;"><table class="report-table"><thead><tr>';
+          html += '<th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Delivery</th></tr></thead><tbody>';
+          list.forEach(s => {
+            html += '<tr><td>' + formatDate(s.date) + '</td><td>' + s.customer + '</td><td>' + s.product +
+              '</td><td>' + s.qty + '</td><td>' + formatMoney(s.total) + '</td><td>' + s.payment +
+              '</td><td>' + s.delivery + '</td></tr>';
+          });
+          html += '</tbody></table></div>';
+        }
+        html += '<button class="btn btn-primary mt-2" onclick="exportReportExcel()">Export to Excel</button></div>';
+        resultEl.innerHTML = html;
+      }
+
+      if (type === 'profit') {
+        const list = data.sales.filter(s => s.date >= from && s.date <= to)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        let totalSales = 0, totalCost = 0, totalProfit = 0;
+        const rows = list.map(s => {
+          const cost = getCost(s.product);
+          const costTotal = cost * s.qty;
+          const profit = s.total - costTotal;
+          totalSales += s.total; totalCost += costTotal; totalProfit += profit;
+          return { ...s, cost, costTotal, profit };
+        });
+        lastReport = { type: 'profit', from, to, list: rows, totalSales, totalCost, totalProfit };
+        let html = '<div class="card"><div class="report-summary">';
+        html += '<div><span>Period</span><span>' + formatDate(from) + ' – ' + formatDate(to) + '</span></div>';
+        html += '<div><span>Total Sales</span><span>' + formatMoney(totalSales) + '</span></div>';
+        html += '<div><span>Total Cost</span><span>' + formatMoney(totalCost) + '</span></div>';
+        html += '<div><span>Total Profit</span><span style="color:var(--success)">' + formatMoney(totalProfit) + '</span></div></div>';
+        if (!rows.length) html += '<div class="empty">No sales in this period</div>';
+        else {
+          html += '<div style="overflow-x:auto;"><table class="report-table"><thead><tr>';
+          html += '<th>Date</th><th>Product</th><th>Qty</th><th>Sales</th><th>Cost</th><th>Profit</th></tr></thead><tbody>';
+          rows.forEach(r => {
+            html += '<tr><td>' + formatDate(r.date) + '</td><td>' + r.product + '</td><td>' + r.qty +
+              '</td><td>' + formatMoney(r.total) + '</td><td>' + formatMoney(r.costTotal) +
+              '</td><td style="color:' + (r.profit >= 0 ? 'var(--success)' : 'var(--danger)') + '">' + formatMoney(r.profit) + '</td></tr>';
+          });
+          html += '</tbody></table></div>';
+        }
+        html += '<button class="btn btn-primary mt-2" onclick="exportReportExcel()">Export to Excel</button></div>';
+        resultEl.innerHTML = html;
+      }
+
+      if (type === 'stocks') {
+        const rows = data.products.map(p => {
+          const stock = getStock(p.name);
+          return {
+            name: p.name, category: p.category || '', unit: p.unit || '',
+            cost: p.cost, price: p.price, stock, value: stock * p.cost,
+            reorder: p.reorder, status: stock <= p.reorder ? 'Low' : 'OK'
+          };
+        }).sort((a, b) => a.name.localeCompare(b.name));
+        lastReport = { type: 'stocks', from, to, list: rows };
+        const totalValue = rows.reduce((s, r) => s + r.value, 0);
+        const lowCount = rows.filter(r => r.status === 'Low').length;
+        let html = '<div class="card"><div class="report-summary">';
+        html += '<div><span>Products</span><span>' + rows.length + '</span></div>';
+        html += '<div><span>Total Stock Value</span><span>' + formatMoney(totalValue) + '</span></div>';
+        html += '<div><span>Low Stock Items</span><span style="color:var(--danger)">' + lowCount + '</span></div></div>';
+        html += '<div style="overflow-x:auto;"><table class="report-table"><thead><tr>';
+        html += '<th>Product</th><th>Stock</th><th>Unit</th><th>Cost</th><th>Value</th><th>Status</th></tr></thead><tbody>';
+        rows.forEach(r => {
+          html += '<tr><td>' + r.name + '</td><td>' + r.stock + '</td><td>' + r.unit +
+            '</td><td>' + formatMoney(r.cost) + '</td><td>' + formatMoney(r.value) +
+            '</td><td style="color:' + (r.status === 'Low' ? 'var(--danger)' : 'var(--success)') + '">' + r.status + '</td></tr>';
+        });
+        html += '</tbody></table></div>';
+        html += '<button class="btn btn-primary mt-2" onclick="exportReportExcel()">Export to Excel</button></div>';
+        resultEl.innerHTML = html;
+      }
+    }
+
+    function exportReportExcel() {
+      if (!lastReport) return toast('Generate a report first');
+      let csv = '';
+      const BOM = '\ufeff';
+      if (lastReport.type === 'sales') {
+        csv = 'Date,Customer,Product,Quantity,Unit Price,Total,Payment,Delivery,Notes\n';
+        lastReport.list.forEach(s => {
+          csv += [formatDate(s.date), s.customer, s.product, s.qty, s.price.toFixed(2),
+            s.total.toFixed(2), s.payment, s.delivery, (s.notes || '')]
+            .map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',') + '\n';
+        });
+      }
+      if (lastReport.type === 'profit') {
+        csv = 'Date,Customer,Product,Quantity,Sales Amount,Cost Amount,Profit\n';
+        lastReport.list.forEach(r => {
+          csv += [formatDate(r.date), r.customer, r.product, r.qty,
+            r.total.toFixed(2), r.costTotal.toFixed(2), r.profit.toFixed(2)]
+            .map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',') + '\n';
+        });
+        csv += '\n"Total Sales","' + lastReport.totalSales.toFixed(2) + '"\n';
+        csv += '"Total Cost","' + lastReport.totalCost.toFixed(2) + '"\n';
+        csv += '"Total Profit","' + lastReport.totalProfit.toFixed(2) + '"\n';
+      }
+      if (lastReport.type === 'stocks') {
+        csv = 'Product,Category,Unit,Cost Price,Selling Price,Current Stock,Stock Value,Reorder Level,Status\n';
+        lastReport.list.forEach(r => {
+          csv += [r.name, r.category, r.unit, r.cost.toFixed(2), r.price.toFixed(2),
+            r.stock, r.value.toFixed(2), r.reorder, r.status]
+            .map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',') + '\n';
+        });
+      }
+      const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'klikbazar-' + lastReport.type + '-' + lastReport.from + '-to-' + lastReport.to + '.csv';
+      a.click();
+      toast('Excel file downloaded');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'klikbazar-backup-' + todayStr() + '.json';
+      a.click();
+      toast('Backup downloaded');
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported.products || !imported.sales) throw new Error('Invalid file');
+          if (confirm('This will replace all current data. Continue?')) {
+            data = imported; saveData(); renderDashboard();
+            toast('Data imported successfully');
+          }
+        } catch (err) { toast('Invalid backup file'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function clearAllData() {
+      data = { products: [], customers: [], sales: [], purchases: [] };
+      saveData(); renderDashboard(); toast('All data cleared');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    loadData();
+    renderDashboard();
+  </script>
+</body>
+</html>
